@@ -21,7 +21,6 @@ async def on_ready():
 async def Sasha(ctx, *, arg):
     #OpenAI message generator
     message = aiCode.chat(arg)
-    await ctx.send(message)
 
     # grab the user who sent the command
     user=ctx.message.author
@@ -41,6 +40,7 @@ async def Sasha(ctx, *, arg):
             return
         
         # create StreamPlayer
+        await ctx.send(message)
         vc.play(discord.FFmpegPCMAudio("response.mp3"), after=lambda e: print("done", e))
         
         while vc.is_playing():
