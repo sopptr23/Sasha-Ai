@@ -35,6 +35,11 @@ def chat_with_gpt(user_input):
 
 def chat(input):
     response = chat_with_gpt(input)
-    print("Sasha:", response)
+
+    myobj = gTTS(text=response, lang='en', slow=False)
+
+    myobj.save("response.mp3")
+
+    os.system("response.mp3")
 
     return str(response)
