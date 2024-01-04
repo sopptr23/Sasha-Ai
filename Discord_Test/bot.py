@@ -1,13 +1,15 @@
 from discord.ext import commands
 import discord
 import aiCode
+import time
+import asyncio
 
 BOT_TOKEN = "REDACTED_DISCORD_TOKEN"
 CHANNEL_ID = 1191588673733529680
 
 message = ""
 
-bot = commands.Bot(command_prefix="!", intents=discord.Intents.all())
+bot = commands.Bot(command_prefix=["!","/"], intents=discord.Intents.all())
 
 @bot.event
 async def on_ready():
@@ -15,17 +17,37 @@ async def on_ready():
     channel = bot.get_channel(CHANNEL_ID)
     await channel.send("Hello! Sasha Bot is ready!")
 
-@bot.command()
-async def Sasha(ctx, arg):
+@bot.command(pass_context = True , aliases=['sasha', 's'])
+async def Sasha(ctx, *, arg):
+    #OpenAI message generator
     message = aiCode.chat(arg)
     await ctx.send(message)
-    playVC()
 
-@bot.command()
-async def playVC(ctx):
-    voicechannel = discord.utils.get(ctx.guild.channels, name='queue')
-    vc = await voicechannel.connect()
-    vc.play(discord.FFmpegPCMAudio("response.mp3"), after=lambda e: print('done', e))
+    # grab the user who sent the command
+    user=ctx.message.author
+    voice_channel=bot.get_channel(1171181337206591521)
+    channel=None
+
+    # only play music if user is in a voice channel
+    if voice_channel!= None:
+        if ctx.voice_client is not None:
+            vc = ctx.voice_client
+        elif voice_channel is not None and user.voice is not None and user.voice.channel is not None:
+            channel = user.voice.channel
+            vc = await channel.connect()
+            await bot.get_channel(CHANNEL_ID).send('User is in channel: ' + str(bot.get_channel(1171181337206591521)))
+        else:
+            await bot.get_channel(CHANNEL_ID).send("User is not in Voice chat")
+            return
+        
+        # create StreamPlayer
+        vc.play(discord.FFmpegPCMAudio("response.mp3"), after=lambda e: print("done", e))
+        
+        while vc.is_playing():
+            await asyncio.sleep(1)
+
+        # disconnect after the player has finished
+        vc.stop()
 
 @bot.command()
 async def join(ctx):

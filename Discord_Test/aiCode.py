@@ -40,6 +40,4 @@ def chat(input):
 
     myobj.save("response.mp3")
 
-    os.system("response.mp3")
-
     return str(response)
