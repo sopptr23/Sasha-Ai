@@ -1,18 +1,28 @@
-import discord
+# bot.py
 import os
+import random
+import discord
 
-client = discord.Client(intents=discord.Intents.default())
+from discord.ext import commands
+from dotenv import load_dotenv
 
-@client.event
-async def on_ready():
-    print('We have logged in as {0.user}'.format(client))
+load_dotenv()
+TOKEN = 'REDACTED_DISCORD_TOKEN'
 
-@client.event
-async def on_message(message):
-    if message.author == client.user:
-        return
-    
-    if message.content.startswith('$hello'):
-        await message.channel.send('Hello!')
+bot = commands.Bot(command_prefix='!', intents = discord.Intents.default())
 
-client.run(os.getenv('TOKEN'))
+@bot.command(name='99', help='Responds with a random quote from Brooklyn 99')
+async def nine_nine(ctx):
+    brooklyn_99_quotes = [
+        'I\'m the human form of the 💯 emoji.',
+        'Bingpot!',
+        (
+            'Cool. Cool cool cool cool cool cool cool, '
+            'no doubt no doubt no doubt no doubt.'
+        ),
+    ]
+
+    response = random.choice(brooklyn_99_quotes)
+    await ctx.send(response)
+
+bot.run(TOKEN)
