@@ -7,7 +7,10 @@ import asyncio
 BOT_TOKEN = "REDACTED_DISCORD_TOKEN"
 CHANNEL_ID = 1191588673733529680
 
-message = ""
+rows, cols = (1, 1)
+
+memory = [[0 for i in range(cols)] for j in range(rows)]
+
 
 bot = commands.Bot(command_prefix=["!","/"], intents=discord.Intents.all())
 
@@ -19,13 +22,19 @@ async def on_ready():
 
 @bot.command(pass_context = True , aliases=['sasha', 's'])
 async def Sasha(ctx, *, arg):
-    #OpenAI message generator
-    message = aiCode.chat(arg)
-
     # grab the user who sent the command
     user=ctx.message.author
     voice_channel=bot.get_channel(1171181337206591521)
     channel=None
+
+    global memory
+
+    for item in memory:
+        if item[0] == 0:
+            item[0] = str(user)
+
+    #OpenAI message generator
+    message = aiCode.chat(arg, row)
 
     # only play music if user is in a voice channel
     if voice_channel!= None:

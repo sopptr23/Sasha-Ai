@@ -33,7 +33,10 @@ def chat_with_gpt(user_input):
 
     return assistant_reply
 
-def chat(input):
+def chat(input, userMem):
+    global memory
+    memory = userMem.copy()
+    
     response = chat_with_gpt(input)
 
     # Convert the text response to speech
