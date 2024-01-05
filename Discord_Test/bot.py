@@ -1,10 +1,15 @@
 from discord.ext import commands
 import discord
+import openai
 import aiCode
 import time
 import asyncio
+import speech_recognition as sr
+from openai import OpenAI
+import base64
 
 BOT_TOKEN = "REDACTED_DISCORD_TOKEN"
+client = OpenAI(api_key = "REDACTED_OPENAI_KEY")
 CHANNEL_ID = 1191588673733529680
 
 rows, cols = (1, 1)
@@ -74,5 +79,48 @@ async def leave(ctx):
 @bot.command()
 async def stop(ctx):
     await exit()
+
+@bot.command()
+async def listen(ctx):
+    if ctx.voice_client.is_connected():
+        await ctx.send("I'm listening to your voice! Please start speaking.")
+        
+        # Use SpeechRecognition to recognize speech
+        r = sr.Recognizer()
+
+        async def recognition_task():
+            try:
+                with sr.Microphone() as source:
+                    print("Say something!")
+                    audio = r.listen(source, timeout=8)
+                    audio_data = audio.get_wav_data()
+
+                    # Encode audio data to base64
+                    audio_base64 = base64.b64encode(audio_data).decode("utf-8")
+
+                    # Use the OpenAI Whisper API for transcription
+                    transcript = openai.chat.completions.create(
+                        model="whisper-1",
+                        audio=audio_base64,
+                        engine="davinci",
+                        content_type="audio/wav",
+                    )
+                    
+                    t = transcript['choices'][0]['text'].strip()
+                    await ctx.send(f"You said: {t}")
+
+            except sr.UnknownValueError:
+                await ctx.send("Whisper could not understand audio")
+            except sr.RequestError as e:
+                await ctx.send(f"Could not request results from Whisper: {e}")
+            finally:
+                # Disconnect from the voice channel
+                await ctx.voice_client.disconnect()
+
+        # Run the recognition task asynchronously
+        await asyncio.create_task(recognition_task())
+
+    else:
+        await ctx.send("I'm not in a voice channel. Use !join first.")
 
 bot.run(BOT_TOKEN)
