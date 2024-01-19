@@ -1,4 +1,5 @@
 from discord.ext import commands
+from discord.ext import voice_recv
 import discord
 import openai
 import aiCode
@@ -122,5 +123,17 @@ async def listen(ctx):
 
     else:
         await ctx.send("I'm not in a voice channel. Use !join first.")
+
+@bot.command()
+async def listens(ctx):
+    if ctx.author.voice:
+        channel = ctx.author.voice.channel
+        voice_channel = await channel.connect(cls=voice_recv.VoiceRecvClient)
+        voice_client = voice_channel
+
+
+    else:
+        await ctx.send("Not in a Voice Channel")
+    
 
 bot.run(BOT_TOKEN)
