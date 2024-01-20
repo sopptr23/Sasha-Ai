@@ -1,5 +1,4 @@
 from discord.ext import commands
-from discord.ext import voice_recv
 import discord
 import openai
 import aiCode
@@ -8,6 +7,13 @@ import asyncio
 import speech_recognition as sr
 from openai import OpenAI
 import base64
+import pycord
+import whisper
+
+
+# model = whisper.load_model("base")
+model = whisper.load_model("small")
+
 
 BOT_TOKEN = "REDACTED_DISCORD_TOKEN"
 client = OpenAI(api_key = "REDACTED_OPENAI_KEY")
@@ -82,7 +88,7 @@ async def stop(ctx):
     await exit()
 
 @bot.command()
-async def listen(ctx):
+async def shut(ctx):
     if ctx.voice_client.is_connected():
         await ctx.send("I'm listening to your voice! Please start speaking.")
         
@@ -126,14 +132,41 @@ async def listen(ctx):
 
 @bot.command()
 async def listens(ctx):
-    if ctx.author.voice:
-        channel = ctx.author.voice.channel
-        voice_channel = await channel.connect(cls=voice_recv.VoiceRecvClient)
-        voice_client = voice_channel
-
-
+    if ctx.voice_client:
+        ctx.voice_client.start_recording(discord.sinks.WaveSink(), callback, ctx)
+        await ctx.send("listening...")
     else:
-        await ctx.send("Not in a Voice Channel")
-    
+        await ctx.send("not in a voice channel!")
+
+
+def callback(sink: discord.sinks, ctx):
+    for user_id, audio in sink.audio_data.items():
+        if user_id == ctx.author.id:
+            audio: discord.sinks.core.AudioData = audio
+            print("Part 1")
+            filename = "audio.wav"
+            print("Part 1.5")
+            with open(filename, "wb") as f:
+                f.write(audio.file.getvalue())
+            print("Part 2")
+            # Use the OpenAI Whisper API for transcription
+            audio_file = open(filename, "rb")
+            transcript = client.audio.transcriptions.create(
+                model="whisper-1", 
+                file=audio_file, 
+                response_format="text"
+            )
+            print("Part 3")
+
+            # Check if 'choices' is present in transcript
+            if 'choices' in transcript:
+                # Check if 'text' is present in the first choice
+                if transcript['choices'][0].get('text'):
+                    t = transcript['choices'][0]['text'].strip()
+                    print(f"You said: {t}")
+                else:
+                    print("No 'text' found in the first choice.")
+            else:
+                print("No 'choices' found in the transcript.")
 
 bot.run(BOT_TOKEN)
