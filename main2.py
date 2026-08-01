@@ -2,7 +2,7 @@ import openai
 from gtts import gTTS
 import os
 
-openai.api_key = "REDACTED_OPENAI_KEY"
+openai.api_key = "API KEY HERE"
 
 memory = []
 
