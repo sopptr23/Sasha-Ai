@@ -1,8 +1,11 @@
 import openai
 from gtts import gTTS
 import os
+from dotenv import load_dotenv
 
-openai.api_key = "REDACTED_OPENAI_KEY"
+load_dotenv()
+
+openai.api_key = os.getenv("OPENAI_API_KEY")
 
 memory = []
 

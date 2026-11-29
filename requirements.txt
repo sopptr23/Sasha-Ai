@@ -1,0 +1,13 @@
+# Core: Discord voice bot (discord_bot/) and CLI prototypes (cli/)
+openai>=1.6
+gTTS>=2.5
+python-dotenv>=0.15
+SpeechRecognition>=3.10
+PyAudio            # microphone access for SpeechRecognition
+py-cord[voice]     # discord.sinks voice recording API used in discord_bot/bot.py
+openai-whisper
+
+# Optional: experiments/ (Streamlit + LangChain prototype)
+# streamlit
+# langchain
+# langchain-community

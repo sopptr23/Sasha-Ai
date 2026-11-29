@@ -9,14 +9,18 @@ from openai import OpenAI
 import base64
 import pycord
 import whisper
+import os
+from dotenv import load_dotenv
+
+load_dotenv()
 
 
 # model = whisper.load_model("base")
 model = whisper.load_model("small")
 
 
-BOT_TOKEN = "REDACTED_DISCORD_TOKEN"
-client = OpenAI(api_key = "REDACTED_OPENAI_KEY")
+BOT_TOKEN = os.getenv("DISCORD_TOKEN")
+client = OpenAI(api_key = os.getenv("OPENAI_API_KEY"))
 CHANNEL_ID = 1191588673733529680
 
 rows, cols = (1, 1)

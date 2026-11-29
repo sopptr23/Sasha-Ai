@@ -1,8 +1,12 @@
 import speech_recognition as sr
 from openai import OpenAI
+import os
+from dotenv import load_dotenv
+
+load_dotenv()
 
 
-client = OpenAI(api_key = "REDACTED_OPENAI_KEY")
+client = OpenAI(api_key = os.getenv("OPENAI_API_KEY"))
 
 
 # obtain audio from the microphone
